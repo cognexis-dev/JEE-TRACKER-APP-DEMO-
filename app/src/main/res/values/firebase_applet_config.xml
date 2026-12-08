@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-jeetrack-126f4659-46b6-40d9-9881-2589fafe5cdf</string>
+    <string name="recaptcha_site_key" translatable="false">6LeNUD8uAAAAADyn2mi717DMwDkhQk5LFsAX4Ft5</string>
+</resources>

@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "User study goals, theme mode, and reminder preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "dailyStudyGoalHours": { "type": "number", "description": "Daily target study hours" },
+        "weeklyMockGoal": { "type": "integer", "description": "Weekly target mock tests" },
+        "targetJeeScore": { "type": "integer", "description": "Target JEE score out of 300" },
+        "examDateIso": { "type": "string", "description": "Target exam date YYYY-MM-DD" },
+        "themeMode": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"] },
+        "reminderEnabled": { "type": "boolean" },
+        "reminderHour": { "type": "integer" },
+        "reminderMinute": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "dailyStudyGoalHours", "weeklyMockGoal", "targetJeeScore", "examDateIso", "themeMode", "reminderEnabled", "reminderHour", "reminderMinute", "createdAt", "updatedAt"]
+    },
+    "MockTest": {
+      "title": "MockTest",
+      "description": "Full JEE mock test result with configurable marking scheme",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "physicsMarks": { "type": "number" },
+        "chemistryMarks": { "type": "number" },
+        "mathsMarks": { "type": "number" },
+        "maxMarks": { "type": "number" },
+        "correctCount": { "type": "integer" },
+        "wrongCount": { "type": "integer" },
+        "unattemptedCount": { "type": "integer" },
+        "negativeMarks": { "type": "number" },
+        "timeTakenMinutes": { "type": "integer" },
+        "correctMarkScheme": { "type": "number" },
+        "wrongPenaltyScheme": { "type": "number" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "dateIso", "physicsMarks", "chemistryMarks", "mathsMarks", "maxMarks", "correctCount", "wrongCount", "unattemptedCount", "negativeMarks", "timeTakenMinutes", "correctMarkScheme", "wrongPenaltyScheme", "createdAt", "updatedAt"]
+    },
+    "McqRound": {
+      "title": "McqRound",
+      "description": "Subject-wise MCQ round out of 120 per subject",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "physicsScore": { "type": "number" },
+        "chemistryScore": { "type": "number" },
+        "mathsScore": { "type": "number" },
+        "physicsCorrect": { "type": "integer" },
+        "physicsWrong": { "type": "integer" },
+        "physicsUnattempted": { "type": "integer" },
+        "chemistryCorrect": { "type": "integer" },
+        "chemistryWrong": { "type": "integer" },
+        "chemistryUnattempted": { "type": "integer" },
+        "mathsCorrect": { "type": "integer" },
+        "mathsWrong": { "type": "integer" },
+        "mathsUnattempted": { "type": "integer" },
+        "timeTakenMinutes": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "dateIso", "physicsScore", "chemistryScore", "mathsScore", "physicsCorrect", "physicsWrong", "physicsUnattempted", "chemistryCorrect", "chemistryWrong", "chemistryUnattempted", "mathsCorrect", "mathsWrong", "mathsUnattempted", "timeTakenMinutes", "createdAt", "updatedAt"]
+    },
+    "TheoryTest": {
+      "title": "TheoryTest",
+      "description": "Theory test with Physics, Chemistry, and Mathematics scores out of 30 each",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "physicsScore": { "type": "number" },
+        "chemistryScore": { "type": "number" },
+        "mathsScore": { "type": "number" },
+        "timeTakenMinutes": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "dateIso", "physicsScore", "chemistryScore", "mathsScore", "timeTakenMinutes", "createdAt", "updatedAt"]
+    },
+    "ChapterRecord": {
+      "title": "ChapterRecord",
+      "description": "Cumulative chapter-level JEE performance metrics",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subject": { "type": "string", "enum": ["Physics", "Chemistry", "Mathematics"] },
+        "chapterName": { "type": "string" },
+        "attemptedCount": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "wrongCount": { "type": "integer" },
+        "unattemptedCount": { "type": "integer" },
+        "marksObtained": { "type": "number" },
+        "maxMarks": { "type": "number" },
+        "avgTimePerQuestionSec": { "type": "integer" },
+        "testAppearances": { "type": "integer" },
+        "lastTestDateIso": { "type": "string" },
+        "recentAccuracyHistory": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "chapterName", "attemptedCount", "correctCount", "wrongCount", "unattemptedCount", "marksObtained", "maxMarks", "avgTimePerQuestionSec", "testAppearances", "lastTestDateIso", "recentAccuracyHistory", "createdAt", "updatedAt"]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "Timed study session for a subject and chapter",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subject": { "type": "string", "enum": ["Physics", "Chemistry", "Mathematics"] },
+        "chapterName": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "dateIso": { "type": "string" },
+        "startedAtMillis": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "chapterName", "durationSeconds", "dateIso", "startedAtMillis", "createdAt", "updatedAt"]
+    },
+    "AnalysedPaper": {
+      "title": "AnalysedPaper",
+      "description": "Metadata for an AI-analysed PDF or multi-page image question paper",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "sourceType": { "type": "string", "enum": ["PDF", "IMAGE"] },
+        "pageCount": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "needsReviewCount": { "type": "integer" },
+        "dateIso": { "type": "string" },
+        "summaryNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "sourceType", "pageCount", "totalQuestions", "needsReviewCount", "dateIso", "createdAt", "updatedAt"]
+    },
+    "ExtractedQuestion": {
+      "title": "ExtractedQuestion",
+      "description": "Individual question extracted from an analysed paper",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "paperId": { "type": "string" },
+        "questionNumber": { "type": "string" },
+        "subject": { "type": "string", "enum": ["Physics", "Chemistry", "Mathematics", "Needs Review"] },
+        "chapter": { "type": "string" },
+        "topic": { "type": "string" },
+        "questionType": { "type": "string" },
+        "marks": { "type": "number" },
+        "needsReview": { "type": "boolean" },
+        "questionPreview": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "paperId", "questionNumber", "subject", "chapter", "topic", "questionType", "marks", "needsReview", "questionPreview", "createdAt", "updatedAt"]
+    },
+    "StudyGoal": {
+      "title": "StudyGoal",
+      "description": "Scheduled calendar study goal or reminder item",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "subject": { "type": "string", "enum": ["Physics", "Chemistry", "Mathematics", "General"] },
+        "targetMinutes": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "dateIso", "subject", "targetMinutes", "completed", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Per-user preferences, theme mode, targets, and reminder config"
+    },
+    "/users/{userId}/mock_tests/{testId}": {
+      "schema": { "$ref": "#/entities/MockTest" },
+      "description": "User mock tests"
+    },
+    "/users/{userId}/mcq_rounds/{roundId}": {
+      "schema": { "$ref": "#/entities/McqRound" },
+      "description": "User MCQ rounds"
+    },
+    "/users/{userId}/theory_tests/{testId}": {
+      "schema": { "$ref": "#/entities/TheoryTest" },
+      "description": "User theory tests"
+    },
+    "/users/{userId}/chapter_records/{recordId}": {
+      "schema": { "$ref": "#/entities/ChapterRecord" },
+      "description": "User chapter performance records"
+    },
+    "/users/{userId}/study_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySession" },
+      "description": "User study timer sessions"
+    },
+    "/users/{userId}/analysed_papers/{paperId}": {
+      "schema": { "$ref": "#/entities/AnalysedPaper" },
+      "description": "User analysed question papers"
+    },
+    "/users/{userId}/analysed_papers/{paperId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/ExtractedQuestion" },
+      "description": "Extracted questions belonging to an analysed paper"
+    },
+    "/users/{userId}/study_goals/{goalId}": {
+      "schema": { "$ref": "#/entities/StudyGoal" },
+      "description": "Calendar study goals and milestones"
+    }
+  }
+}

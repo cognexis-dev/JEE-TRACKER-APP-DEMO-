@@ -1,0 +1,6 @@
+{
+  "name": "JEE Tracker",
+  "description": "JEE Preparation Study Tracker with mock tests, MCQ rounds, theory tests, AI paper analyser, chapter performance, study timer, analytics, calendar, and Firestore cloud sync. By Dhruvit Chauhan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

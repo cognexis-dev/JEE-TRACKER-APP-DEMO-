@@ -1,0 +1,312 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSubject(subj) {
+      return subj in ['Physics', 'Chemistry', 'Mathematics'];
+    }
+
+    function isValidUserPreferences(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.dailyStudyGoalHours is number && data.dailyStudyGoalHours > 0 && data.dailyStudyGoalHours <= 24 &&
+             data.weeklyMockGoal is int && data.weeklyMockGoal >= 0 && data.weeklyMockGoal <= 50 &&
+             data.targetJeeScore is int && data.targetJeeScore >= 0 && data.targetJeeScore <= 300 &&
+             data.examDateIso is string && data.examDateIso.size() >= 0 && data.examDateIso.size() <= 20 &&
+             data.themeMode in ['SYSTEM', 'LIGHT', 'DARK'] &&
+             data.reminderEnabled is bool &&
+             data.reminderHour is int && data.reminderHour >= 0 && data.reminderHour <= 23 &&
+             data.reminderMinute is int && data.reminderMinute >= 0 && data.reminderMinute <= 59 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMockTest(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.dateIso is string && data.dateIso.size() >= 8 && data.dateIso.size() <= 20 &&
+             data.physicsMarks is number && data.physicsMarks >= -500 && data.physicsMarks <= 1000 &&
+             data.chemistryMarks is number && data.chemistryMarks >= -500 && data.chemistryMarks <= 1000 &&
+             data.mathsMarks is number && data.mathsMarks >= -500 && data.mathsMarks <= 1000 &&
+             data.maxMarks is number && data.maxMarks > 0 && data.maxMarks <= 1000 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 500 &&
+             data.wrongCount is int && data.wrongCount >= 0 && data.wrongCount <= 500 &&
+             data.unattemptedCount is int && data.unattemptedCount >= 0 && data.unattemptedCount <= 500 &&
+             data.negativeMarks is number && data.negativeMarks >= 0 && data.negativeMarks <= 1000 &&
+             data.timeTakenMinutes is int && data.timeTakenMinutes >= 0 && data.timeTakenMinutes <= 600 &&
+             data.correctMarkScheme is number && data.correctMarkScheme > 0 && data.correctMarkScheme <= 20 &&
+             data.wrongPenaltyScheme is number && data.wrongPenaltyScheme >= 0 && data.wrongPenaltyScheme <= 20 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMcqRound(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.dateIso is string && data.dateIso.size() >= 8 && data.dateIso.size() <= 20 &&
+             data.physicsScore is number && data.physicsScore >= -120 && data.physicsScore <= 120 &&
+             data.chemistryScore is number && data.chemistryScore >= -120 && data.chemistryScore <= 120 &&
+             data.mathsScore is number && data.mathsScore >= -120 && data.mathsScore <= 120 &&
+             data.physicsCorrect is int && data.physicsCorrect >= 0 && data.physicsCorrect <= 120 &&
+             data.physicsWrong is int && data.physicsWrong >= 0 && data.physicsWrong <= 120 &&
+             data.physicsUnattempted is int && data.physicsUnattempted >= 0 && data.physicsUnattempted <= 120 &&
+             data.chemistryCorrect is int && data.chemistryCorrect >= 0 && data.chemistryCorrect <= 120 &&
+             data.chemistryWrong is int && data.chemistryWrong >= 0 && data.chemistryWrong <= 120 &&
+             data.chemistryUnattempted is int && data.chemistryUnattempted >= 0 && data.chemistryUnattempted <= 120 &&
+             data.mathsCorrect is int && data.mathsCorrect >= 0 && data.mathsCorrect <= 120 &&
+             data.mathsWrong is int && data.mathsWrong >= 0 && data.mathsWrong <= 120 &&
+             data.mathsUnattempted is int && data.mathsUnattempted >= 0 && data.mathsUnattempted <= 120 &&
+             data.timeTakenMinutes is int && data.timeTakenMinutes >= 0 && data.timeTakenMinutes <= 600 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTheoryTest(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.dateIso is string && data.dateIso.size() >= 8 && data.dateIso.size() <= 20 &&
+             data.physicsScore is number && data.physicsScore >= 0 && data.physicsScore <= 30 &&
+             data.chemistryScore is number && data.chemistryScore >= 0 && data.chemistryScore <= 30 &&
+             data.mathsScore is number && data.mathsScore >= 0 && data.mathsScore <= 30 &&
+             data.timeTakenMinutes is int && data.timeTakenMinutes >= 0 && data.timeTakenMinutes <= 600 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidChapterRecord(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidSubject(data.subject) &&
+             data.chapterName is string && data.chapterName.size() >= 1 && data.chapterName.size() <= 120 &&
+             data.attemptedCount is int && data.attemptedCount >= 0 && data.attemptedCount <= 100000 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 100000 &&
+             data.wrongCount is int && data.wrongCount >= 0 && data.wrongCount <= 100000 &&
+             data.unattemptedCount is int && data.unattemptedCount >= 0 && data.unattemptedCount <= 100000 &&
+             data.marksObtained is number && data.marksObtained >= -100000 && data.marksObtained <= 100000 &&
+             data.maxMarks is number && data.maxMarks >= 0 && data.maxMarks <= 100000 &&
+             data.avgTimePerQuestionSec is int && data.avgTimePerQuestionSec >= 0 && data.avgTimePerQuestionSec <= 3600 &&
+             data.testAppearances is int && data.testAppearances >= 0 && data.testAppearances <= 10000 &&
+             data.lastTestDateIso is string && data.lastTestDateIso.size() >= 0 && data.lastTestDateIso.size() <= 20 &&
+             data.recentAccuracyHistory is list && data.recentAccuracyHistory.size() <= 30 &&
+             (data.recentAccuracyHistory.size() == 0 || data.recentAccuracyHistory[0] is number) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStudySession(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidSubject(data.subject) &&
+             data.chapterName is string && data.chapterName.size() >= 1 && data.chapterName.size() <= 120 &&
+             data.durationSeconds is int && data.durationSeconds > 0 && data.durationSeconds <= 86400 &&
+             data.dateIso is string && data.dateIso.size() >= 8 && data.dateIso.size() <= 20 &&
+             data.startedAtMillis is int && data.startedAtMillis >= 0 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAnalysedPaper(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.sourceType in ['PDF', 'IMAGE'] &&
+             data.pageCount is int && data.pageCount >= 1 && data.pageCount <= 100 &&
+             data.totalQuestions is int && data.totalQuestions >= 0 && data.totalQuestions <= 300 &&
+             data.needsReviewCount is int && data.needsReviewCount >= 0 && data.needsReviewCount <= 300 &&
+             data.dateIso is string && data.dateIso.size() >= 8 && data.dateIso.size() <= 20 &&
+             (!('summaryNote' in data) || (data.summaryNote is string && data.summaryNote.size() <= 2000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidExtractedQuestion(data, userId, paperId) {
+      return data.userId is string && data.userId == userId &&
+             data.paperId is string && data.paperId == paperId &&
+             data.questionNumber is string && data.questionNumber.size() >= 1 && data.questionNumber.size() <= 30 &&
+             data.subject in ['Physics', 'Chemistry', 'Mathematics', 'Needs Review'] &&
+             data.chapter is string && data.chapter.size() >= 1 && data.chapter.size() <= 120 &&
+             data.topic is string && data.topic.size() >= 0 && data.topic.size() <= 160 &&
+             data.questionType is string && data.questionType.size() >= 1 && data.questionType.size() <= 60 &&
+             data.marks is number && data.marks >= 0 && data.marks <= 100 &&
+             data.needsReview is bool &&
+             data.questionPreview is string && data.questionPreview.size() >= 0 && data.questionPreview.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStudyGoal(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.dateIso is string && data.dateIso.size() >= 8 && data.dateIso.size() <= 20 &&
+             data.subject in ['Physics', 'Chemistry', 'Mathematics', 'General'] &&
+             data.targetMinutes is int && data.targetMinutes >= 0 && data.targetMinutes <= 1440 &&
+             data.completed is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      match /settings/{settingId} {
+        allow get: if isOwner(userId) && isValidId(settingId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(settingId) &&
+                         incoming().keys().hasAll(['userId', 'dailyStudyGoalHours', 'weeklyMockGoal', 'targetJeeScore', 'examDateIso', 'themeMode', 'reminderEnabled', 'reminderHour', 'reminderMinute', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'dailyStudyGoalHours', 'weeklyMockGoal', 'targetJeeScore', 'examDateIso', 'themeMode', 'reminderEnabled', 'reminderHour', 'reminderMinute', 'createdAt', 'updatedAt']) &&
+                         isValidUserPreferences(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(settingId) &&
+                         isValidUserPreferences(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['dailyStudyGoalHours', 'weeklyMockGoal', 'targetJeeScore', 'examDateIso', 'themeMode', 'reminderEnabled', 'reminderHour', 'reminderMinute', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(settingId);
+      }
+
+      match /mock_tests/{testId} {
+        allow get: if isOwner(userId) && isValidId(testId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(testId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'dateIso', 'physicsMarks', 'chemistryMarks', 'mathsMarks', 'maxMarks', 'correctCount', 'wrongCount', 'unattemptedCount', 'negativeMarks', 'timeTakenMinutes', 'correctMarkScheme', 'wrongPenaltyScheme', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'dateIso', 'physicsMarks', 'chemistryMarks', 'mathsMarks', 'maxMarks', 'correctCount', 'wrongCount', 'unattemptedCount', 'negativeMarks', 'timeTakenMinutes', 'correctMarkScheme', 'wrongPenaltyScheme', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidMockTest(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(testId) &&
+                         isValidMockTest(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'dateIso', 'physicsMarks', 'chemistryMarks', 'mathsMarks', 'maxMarks', 'correctCount', 'wrongCount', 'unattemptedCount', 'negativeMarks', 'timeTakenMinutes', 'correctMarkScheme', 'wrongPenaltyScheme', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(testId);
+      }
+
+      match /mcq_rounds/{roundId} {
+        allow get: if isOwner(userId) && isValidId(roundId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(roundId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'dateIso', 'physicsScore', 'chemistryScore', 'mathsScore', 'physicsCorrect', 'physicsWrong', 'physicsUnattempted', 'chemistryCorrect', 'chemistryWrong', 'chemistryUnattempted', 'mathsCorrect', 'mathsWrong', 'mathsUnattempted', 'timeTakenMinutes', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'dateIso', 'physicsScore', 'chemistryScore', 'mathsScore', 'physicsCorrect', 'physicsWrong', 'physicsUnattempted', 'chemistryCorrect', 'chemistryWrong', 'chemistryUnattempted', 'mathsCorrect', 'mathsWrong', 'mathsUnattempted', 'timeTakenMinutes', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidMcqRound(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(roundId) &&
+                         isValidMcqRound(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'dateIso', 'physicsScore', 'chemistryScore', 'mathsScore', 'physicsCorrect', 'physicsWrong', 'physicsUnattempted', 'chemistryCorrect', 'chemistryWrong', 'chemistryUnattempted', 'mathsCorrect', 'mathsWrong', 'mathsUnattempted', 'timeTakenMinutes', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(roundId);
+      }
+
+      match /theory_tests/{testId} {
+        allow get: if isOwner(userId) && isValidId(testId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(testId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'dateIso', 'physicsScore', 'chemistryScore', 'mathsScore', 'timeTakenMinutes', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'dateIso', 'physicsScore', 'chemistryScore', 'mathsScore', 'timeTakenMinutes', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidTheoryTest(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(testId) &&
+                         isValidTheoryTest(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'dateIso', 'physicsScore', 'chemistryScore', 'mathsScore', 'timeTakenMinutes', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(testId);
+      }
+
+      match /chapter_records/{recordId} {
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(recordId) &&
+                         incoming().keys().hasAll(['userId', 'subject', 'chapterName', 'attemptedCount', 'correctCount', 'wrongCount', 'unattemptedCount', 'marksObtained', 'maxMarks', 'avgTimePerQuestionSec', 'testAppearances', 'lastTestDateIso', 'recentAccuracyHistory', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'subject', 'chapterName', 'attemptedCount', 'correctCount', 'wrongCount', 'unattemptedCount', 'marksObtained', 'maxMarks', 'avgTimePerQuestionSec', 'testAppearances', 'lastTestDateIso', 'recentAccuracyHistory', 'createdAt', 'updatedAt']) &&
+                         isValidChapterRecord(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(recordId) &&
+                         isValidChapterRecord(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['subject', 'chapterName', 'attemptedCount', 'correctCount', 'wrongCount', 'unattemptedCount', 'marksObtained', 'maxMarks', 'avgTimePerQuestionSec', 'testAppearances', 'lastTestDateIso', 'recentAccuracyHistory', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(recordId);
+      }
+
+      match /study_sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(sessionId) &&
+                         incoming().keys().hasAll(['userId', 'subject', 'chapterName', 'durationSeconds', 'dateIso', 'startedAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'subject', 'chapterName', 'durationSeconds', 'dateIso', 'startedAtMillis', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidStudySession(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(sessionId) &&
+                         isValidStudySession(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['subject', 'chapterName', 'durationSeconds', 'dateIso', 'startedAtMillis', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      match /analysed_papers/{paperId} {
+        allow get: if isOwner(userId) && isValidId(paperId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(paperId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'sourceType', 'pageCount', 'totalQuestions', 'needsReviewCount', 'dateIso', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'sourceType', 'pageCount', 'totalQuestions', 'needsReviewCount', 'dateIso', 'summaryNote', 'createdAt', 'updatedAt']) &&
+                         isValidAnalysedPaper(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(paperId) &&
+                         isValidAnalysedPaper(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'sourceType', 'pageCount', 'totalQuestions', 'needsReviewCount', 'dateIso', 'summaryNote', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(paperId);
+
+        match /questions/{questionId} {
+          allow get: if isOwner(userId) && isValidId(paperId) && isValidId(questionId);
+          allow list: if isOwner(userId) && isValidId(paperId);
+          allow create: if isOwner(userId) && isValidId(paperId) && isValidId(questionId) &&
+                           incoming().keys().hasAll(['userId', 'paperId', 'questionNumber', 'subject', 'chapter', 'topic', 'questionType', 'marks', 'needsReview', 'questionPreview', 'createdAt', 'updatedAt']) &&
+                           incoming().keys().hasOnly(['userId', 'paperId', 'questionNumber', 'subject', 'chapter', 'topic', 'questionType', 'marks', 'needsReview', 'questionPreview', 'createdAt', 'updatedAt']) &&
+                           isValidExtractedQuestion(incoming(), userId, paperId) &&
+                           existsAfter(/databases/$(database)/documents/users/$(userId)/analysed_papers/$(paperId));
+          allow update: if isOwner(userId) && isValidId(paperId) && isValidId(questionId) &&
+                           isValidExtractedQuestion(incoming(), userId, paperId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().paperId == existing().paperId &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['questionNumber', 'subject', 'chapter', 'topic', 'questionType', 'marks', 'needsReview', 'questionPreview', 'updatedAt']);
+          allow delete: if isOwner(userId) && isValidId(paperId) && isValidId(questionId);
+        }
+      }
+
+      match /study_goals/{goalId} {
+        allow get: if isOwner(userId) && isValidId(goalId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(goalId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'dateIso', 'subject', 'targetMinutes', 'completed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'dateIso', 'subject', 'targetMinutes', 'completed', 'createdAt', 'updatedAt']) &&
+                         isValidStudyGoal(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(goalId) &&
+                         isValidStudyGoal(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'dateIso', 'subject', 'targetMinutes', 'completed', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(goalId);
+      }
+    }
+  }
+}
